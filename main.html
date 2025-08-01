@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片在线拼接 - 多合一与箭头指示</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#6B7280',
+                        accent: '#10B981',
+                        danger: '#EF4444',
+                        light: '#F3F4F6',
+                        dark: '#1F2937'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .layout-grid {
+                display: grid;
+                gap: 2px;
+                background-color: #ccc;
+            }
+            .canvas-shadow {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            }
+            .panel-shadow {
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            }
+            .btn-hover {
+                @apply transition-all duration-200 hover:shadow-md transform hover:-translate-y-0.5;
+            }
+            .layout-option-active {
+                @apply ring-2 ring-primary ring-offset-2;
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-50 text-dark">
+    <div class="container mx-auto px-4 py-6 max-w-7xl">
+        <!-- 标题区域 -->
+        <header class="mb-6">
+            <h1 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-dark flex items-center">
+                <i class="fa fa-picture-o text-primary mr-3"></i>
+                图片在线拼接
+            </h1>
+            <p class="text-gray-500 mt-1">多图合一、箭头指示、自由布局</p>
+        </header>
+
+        <!-- 主内容区域 -->
+        <div class="flex flex-col lg:flex-row gap-6">
+            <!-- 左侧布局选择面板 -->
+            <div class="lg:w-64 w-full bg-white rounded-lg panel-shadow p-4">
+                <h2 class="text-lg font-semibold mb-4 flex items-center">
+                    <i class="fa fa-th-large text-primary mr-2"></i>布局模板
+                </h2>
+                
+                <div class="grid grid-cols-3 gap-3">
+                    <!-- 1x1 布局 -->
+                    <div class="layout-option layout-option-active cursor-pointer p-2 rounded-md border border-gray-200 hover:border-primary transition-colors" data-layout="1x1">
+                        <div class="layout-grid w-full aspect-square" style="grid-template-columns: 1fr; grid-template-rows: 1fr;">
+                            <div class="bg-blue-100"></div>
+                        </div>
+                        <span class="text-xs text-center block mt-1">1x1</span>
+                    </div>
+                    
+                    <!-- 1x2 布局 -->
+                    <div class="layout-option cursor-pointer p-2 rounded-md border border-gray-200 hover:border-primary transition-colors" data-layout="1x2">
+                        <div class="layout-grid w-full aspect-[2/1]" style="grid-template-columns: repeat(2,1fr); grid-template-rows: 1fr;">
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                        </div>
+                        <span class="text-xs text-center block mt-1">1x2</span>
+                    </div>
+                    
+                    <!-- 2x1 布局 -->
+                    <div class="layout-option cursor-pointer p-2 rounded-md border border-gray-200 hover:border-primary transition-colors" data-layout="2x1">
+                        <div class="layout-grid w-full aspect-[1/2]" style="grid-template-columns: 1fr; grid-template-rows: repeat(2,1fr);">
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                        </div>
+                        <span class="text-xs text-center block mt-1">2x1</span>
+                    </div>
+                    
+                    <!-- 2x2 布局 -->
+                    <div class="layout-option cursor-pointer p-2 rounded-md border border-gray-200 hover:border-primary transition-colors" data-layout="2x2">
+                        <div class="layout-grid w-full aspect-square" style="grid-template-columns: repeat(2,1fr); grid-template-rows: repeat(2,1fr);">
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                        </div>
+                        <span class="text-xs text-center block mt-1">2x2</span>
+                    </div>
+                    
+                    <!-- 1x3 布局 -->
+                    <div class="layout-option cursor-pointer p-2 rounded-md border border-gray-200 hover:border-primary transition-colors" data-layout="1x3">
+                        <div class="layout-grid w-full aspect-[3/1]" style="grid-template-columns: repeat(3,1fr); grid-template-rows: 1fr;">
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                        </div>
+                        <span class="text-xs text-center block mt-1">1x3</span>
+                    </div>
+                    
+                    <!-- 3x1 布局 -->
+                    <div class="layout-option cursor-pointer p-2 rounded-md border border-gray-200 hover:border-primary transition-colors" data-layout="3x1">
+                        <div class="layout-grid w-full aspect-[1/3]" style="grid-template-columns: 1fr; grid-template-rows: repeat(3,1fr);">
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                        </div>
+                        <span class="text-xs text-center block mt-1">3x1</span>
+                    </div>
+                    
+                    <!-- 3x2 布局 -->
+                    <div class="layout-option cursor-pointer p-2 rounded-md border border-gray-200 hover:border-primary transition-colors" data-layout="3x2">
+                        <div class="layout-grid w-full aspect-[2/3]" style="grid-template-columns: repeat(2,1fr); grid-template-rows: repeat(3,1fr);">
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                        </div>
+                        <span class="text-xs text-center block mt-1">3x2</span>
+                    </div>
+                    
+                    <!-- 2x3 布局 -->
+                    <div class="layout-option cursor-pointer p-2 rounded-md border border-gray-200 hover:border-primary transition-colors" data-layout="2x3">
+                        <div class="layout-grid w-full aspect-[3/2]" style="grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(2,1fr);">
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                        </div>
+                        <span class="text-xs text-center block mt-1">2x3</span>
+                    </div>
+                    
+                    <!-- 3x3 布局 -->
+                    <div class="layout-option cursor-pointer p-2 rounded-md border border-gray-200 hover:border-primary transition-colors" data-layout="3x3">
+                        <div class="layout-grid w-full aspect-square" style="grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr);">
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                            <div class="bg-blue-100"></div>
+                        </div>
+                        <span class="text-xs text-center block mt-1">3x3</span>
+                    </div>
+                </div>
+                
+                <div class="mt-6 pt-4 border-t border-gray-100">
+                    <h3 class="font-medium mb-3">图片管理</h3>
+                    <div id="imageThumbnails" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        <div class="text-gray-400 text-sm text-center py-4 border border-dashed rounded">
+                            尚未添加图片
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 中间主画布区域 -->
+            <div class="flex-1 flex flex-col">
+                <!-- 工具栏 -->
+                <div class="bg-white rounded-lg panel-shadow p-3 mb-4 flex flex-wrap gap-2">
+                    <button id="addImage" class="btn-hover bg-primary text-white px-4 py-2 rounded-md flex items-center">
+                        <i class="fa fa-plus mr-2"></i>添加图片
+                    </button>
+                    <button id="addArrow" class="btn-hover bg-secondary text-white px-4 py-2 rounded-md flex items-center">
+                        <i class="fa fa-long-arrow-right mr-2"></i>添加箭头
+                    </button>
+                    <button id="arrange" class="btn-hover bg-accent text-white px-4 py-2 rounded-md flex items-center">
+                        <i class="fa fa-th mr-2"></i>自动排列
+                    </button>
+                    <button id="randomize" class="btn-hover bg-gray-600 text-white px-4 py-2 rounded-md flex items-center">
+                        <i class="fa fa-random mr-2"></i>随机布局
+                    </button>
+                    <button id="clear" class="btn-hover bg-danger text-white px-4 py-2 rounded-md flex items-center">
+                        <i class="fa fa-trash mr-2"></i>清空画布
+                    </button>
+                    <div class="ml-auto">
+                        <button id="download" class="btn-hover bg-purple-600 text-white px-4 py-2 rounded-md flex items-center">
+                            <i class="fa fa-download mr-2"></i>下载图片
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 画布区域 -->
+                <div class="bg-white rounded-lg panel-shadow flex-1 p-4 flex flex-col">
+                    <div class="mb-2 flex justify-between items-center">
+                        <h2 class="font-semibold">预览画布</h2>
+                        <span id="imageCount" class="text-sm text-gray-500">0张图片</span>
+                    </div>
+                    <div id="canvas" class="canvas-shadow bg-gray-100 rounded-md flex-1 min-h-[500px] relative overflow-hidden">
+                        <!-- 提示信息 -->
+                        <div id="canvasHint" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400">
+                            <i class="fa fa-picture-o text-5xl mb-3"></i>
+                            <p>点击"添加图片"按钮开始</p>
+                            <p class="text-sm mt-1">支持拖拽调整图片位置</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧设置面板 -->
+            <div class="lg:w-64 w-full bg-white rounded-lg panel-shadow p-4">
+                <h2 class="text-lg font-semibold mb-4 flex items-center">
+                    <i class="fa fa-sliders text-primary mr-2"></i>样式设置
+                </h2>
+                
+                <!-- 画布设置 -->
+                <div class="mb-5 pb-5 border-b border-gray-100">
+                    <h3 class="font-medium mb-3 text-gray-700">画布设置</h3>
+                    
+                    <div class="mb-3">
+                        <label class="block text-sm text-gray-600 mb-1">宽高比例</label>
+                        <select id="aspectRatio" class="w-full border border-gray-300 rounded-md px-2 py-1.5 text-sm">
+                            <option value="1:1">1:1 正方形</option>
+                            <option value="16:9">16:9 宽屏</option>
+                            <option value="9:16">9:16 竖屏</option>
+                            <option value="4:3">4:3 标准</option>
+                            <option value="3:4">3:4 竖版标准</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="block text-sm text-gray-600 mb-1">画布背景</label>
+                        <input type="color" id="bgColor" value="#ffffff" class="w-full h-8 p-0 border border-gray-300 rounded-md">
+                    </div>
+                </div>
+                
+                <!-- 图片设置 -->
+                <div class="mb-5 pb-5 border-b border-gray-100">
+                    <h3 class="font-medium mb-3 text-gray-700">图片设置</h3>
+                    
+                    <div class="mb-3">
+                        <label class="block text-sm text-gray-600 mb-1">边框宽度</label>
+                        <input type="number" id="borderWidth" value="2" min="0" max="20" 
+                            class="w-full border border-gray-300 rounded-md px-2 py-1.5 text-sm">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="block text-sm text-gray-600 mb-1">边框颜色</label>
+                        <input type="color" id="borderColor" value="#ffffff" 
+                            class="w-full h-8 p-0 border border-gray-300 rounded-md">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="block text-sm text-gray-600 mb-1">圆角半径</label>
+                        <input type="number" id="borderRadius" value="6" min="0" max="50" 
+                            class="w-full border border-gray-300 rounded-md px-2 py-1.5 text-sm">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="block text-sm text-gray-600 mb-1">图片间距 (px)</label>
+                        <input type="number" id="spacing" value="10" min="0" max="50" 
+                            class="w-full border border-gray-300 rounded-md px-2 py-1.5 text-sm">
+                    </div>
+                </div>
+                
+                <!-- 箭头设置 -->
+                <div>
+                    <h3 class="font-medium mb-3 text-gray-700">箭头设置</h3>
+                    
+                    <div class="mb-3">
+                        <label class="block text-sm text-gray-600 mb-1">箭头颜色</label>
+                        <input type="color" id="arrowColor" value="#EF4444" 
+                            class="w-full h-8 p-0 border border-gray-300 rounded-md">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="block text-sm text-gray-600 mb-1">箭头粗细</label>
+                        <input type="number" id="arrowWidth" value="2" min="1" max="10" 
+                            class="w-full border border-gray-300 rounded-md px-2 py-1.5 text-sm">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="block text-sm text-gray-600 mb-1">箭头长度</label>
+                        <input type="number" id="arrowLength" value="15" min="5" max="50" 
+                            class="w-full border border-gray-300 rounded-md px-2 py-1.5 text-sm">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 文件选择器 -->
+    <input type="file" id="fileInput" accept="image/*" multiple style="display: none;">
+    
+    <!-- 用于生成图片的Canvas元素 -->
+    <canvas id="exportCanvas" style="display: none;"></canvas>
+
+    <script>
+        // 获取DOM元素
+        const canvas = document.getElementById('canvas');
+        const canvasHint = document.getElementById('canvasHint');
+        const addImageBtn = document.getElementById('addImage');
+        const addArrowBtn = document.getElementById('addArrow');
+        const arrangeBtn = document.getElementById('arrange');
+        const randomizeBtn = document.getElementById('randomize');
+        const clearBtn = document.getElementById('clear');
+        const downloadBtn = document.getElementById('download');
+        const fileInput = document.getElementById('fileInput');
+        const layoutOptions = document.querySelectorAll('.layout-option');
+        const imageCountEl = document.getElementById('imageCount');
+        const imageThumbnails = document.getElementById('imageThumbnails');
+        const exportCanvas = document.getElementById('exportCanvas');
+        
+        // 设置相关元素
+        const aspectRatioSelect = document.getElementById('aspectRatio');
+        const bgColorInput = document.getElementById('bgColor');
+        const borderWidthInput = document.getElementById('borderWidth');
+        const borderColorInput = document.getElementById('borderColor');
+        const borderRadiusInput = document.getElementById('borderRadius');
+        const spacingInput = document.getElementById('spacing');
+        const arrowColorInput = document.getElementById('arrowColor');
+        const arrowWidthInput = document.getElementById('arrowWidth');
+        const arrowLengthInput = document.getElementById('arrowLength');
+        
+        // 全局变量
+        let images = [];       // 存储图片容器元素
+        let arrows = [];       // 存储箭头元素
+        let currentLayout = '1x1';  // 当前布局
+        let selectedElement = null; // 当前选中的元素
+        let isDragging = false;     // 是否正在拖拽
+        let dragOffset = { x: 0, y: 0 }; // 拖拽偏移量
+        let arrowStart = null;      // 箭头起点
+        
+        // 初始化事件监听
+        function initEventListeners() {
+            // 添加图片按钮
+            addImageBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            // 文件选择变化
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            // 添加箭头按钮
+            addArrowBtn.addEventListener('click', startArrowCreation);
+            
+            // 自动排列按钮
+            arrangeBtn.addEventListener('click', () => {
+                layoutImages();
+            });
+            
+            // 随机布局按钮
+            randomizeBtn.addEventListener('click', randomizeLayout);
+            
+            // 清空按钮
+            clearBtn.addEventListener('click', clearCanvas);
+            
+            // 下载按钮
+            downloadBtn.addEventListener('click', downloadImage);
+            
+            // 布局选择
+            layoutOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    // 更新选中状态
+                    layoutOptions.forEach(opt => opt.classList.remove('layout-option-active'));
+                    option.classList.add('layout-option-active');
+                    
+                    currentLayout = option.getAttribute('data-layout');
+                    layoutImages();
+                });
+            });
+            
+            // 样式设置变化
+            [aspectRatioSelect, bgColorInput, borderWidthInput, 
+             borderColorInput, borderRadiusInput, spacingInput,
+             arrowColorInput, arrowWidthInput, arrowLengthInput].forEach(el => {
+                el.addEventListener('change', updateStyles);
+                el.addEventListener('input', updateStyles);
+            });
+            
+            // 窗口大小变化
+            window.addEventListener('resize', updateCanvasDimensions);
+        }
+        
+        // 处理文件选择
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (!files.length) return;
+            
+            // 隐藏提示信息
+            if (canvasHint) canvasHint.style.display = 'none';
+            
+            for (const file of files) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        addImageToCanvas(img, file.name);
+                    };
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            // 重置文件输入，允许重复选择同一文件
+            fileInput.value = '';
+        }
+        
+        // 添加图片到画布
+        function addImageToCanvas(img, fileName) {
+            // 创建图片容器
+            const imgContainer = document.createElement('div');
+            imgContainer.className = 'image-container absolute cursor-move transition-all';
+            imgContainer.dataset.type = 'image';
+            imgContainer.dataset.id = Date.now();
+            
+            // 设置图片样式
+            img.style.maxWidth = '100%';
+            img.style.maxHeight = '100%';
+            img.style.objectFit = 'cover';
+            img.title = fileName;
+            
+            imgContainer.appendChild(img);
+            canvas.appendChild(imgContainer);
+            
+            // 添加拖拽功能
+            makeDraggable(imgContainer);
+            
+            // 保存到数组
+            images.push(imgContainer);
+            
+            // 更新缩略图
+            updateImageThumbnails();
+            
+            // 更新计数
+            updateImageCount();
+            
+            // 应用布局
+            layoutImages();
+            
+            // 应用样式
+            updateImageStyles(imgContainer);
+        }
+        
+        // 使元素可拖拽
+        function makeDraggable(element) {
+            element.addEventListener('mousedown', startDrag);
+            element.addEventListener('touchstart', startDrag, { passive: true });
+            
+            function startDrag(e) {
+                e.preventDefault();
+                
+                // 选中元素
+                selectElement(element);
+                
+                // 计算偏移量
+                if (e.type === 'mousedown') {
+                    dragOffset.x = e.clientX - element.offsetLeft;
+                    dragOffset.y = e.clientY - element.offsetTop;
+                    
+                    // 添加鼠标事件监听
+                    document.addEventListener('mousemove', drag);
+                    document.addEventListener('mouseup', endDrag);
+                } else { // touchstart
+                    dragOffset.x = e.touches[0].clientX - element.offsetLeft;
+                    dragOffset.y = e.touches[0].clientY - element.offsetTop;
+                    
+                    // 添加触摸事件监听
+                    document.addEventListener('touchmove', drag, { passive: false });
+                    document.addEventListener('touchend', endDrag);
+                }
+                
+                isDragging = true;
+            }
+            
+            function drag(e) {
+                if (!isDragging) return;
+                e.preventDefault();
+                
+                const canvasRect = canvas.getBoundingClientRect();
+                let x, y;
+                
+                if (e.type === 'mousemove') {
+                    x = e.clientX - canvasRect.left - dragOffset.x;
+                    y = e.clientY - canvasRect.top - dragOffset.y;
+                } else { // touchmove
+                    x = e.touches[0].clientX - canvasRect.left - dragOffset.x;
+                    y = e.touches[0].clientY - canvasRect.top - dragOffset.y;
+                }
+                
+                // 限制在画布内
+                x = Math.max(0, Math.min(x, canvasRect.width - element.offsetWidth));
+                y = Math.max(0, Math.min(y, canvasRect.height - element.offsetHeight));
+                
+                // 设置位置
+                element.style.left = x + 'px';
+                element.style.top = y + 'px';
+                
+                // 更新相关箭头
+                updateAffectedArrows(element);
+            }
+            
+            function endDrag() {
+                isDragging = false;
+                
+                // 移除事件监听
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('mouseup', endDrag);
+                document.removeEventListener('touchmove', drag);
+                document.removeEventListener('touchend', endDrag);
+            }
+        }
+        
+        // 选中元素
+        function selectElement(element) {
+            // 移除之前选中元素的样式
+            if (selectedElement) {
+                selectedElement.classList.remove('ring-2', 'ring-primary', 'ring-offset-2');
+            }
+            
+            // 设置新选中元素
+            selectedElement = element;
+            element.classList.add('ring-2', 'ring-primary', 'ring-offset-2');
+        }
+        
+        // 开始创建箭头
+        function startArrowCreation() {
+            if (images.length < 2) {
+                alert('请至少添加两张图片才能创建箭头');
+                return;
+            }
+            
+            // 如果已经在创建箭头过程中，则取消
+            if (arrowStart) {
+                arrowStart = null;
+                document.body.style.cursor = 'default';
+                return;
+            }
+            
+            // 提示选择起点
+            alert('请点击第一张图片作为箭头起点');
+            arrowStart = 'waiting';
+            document.body.style.cursor = 'crosshair';
+            
+            // 添加临时点击事件监听
+            const handleClick = (e) => {
+                if (arrowStart === 'waiting' && e.target.closest('.image-container')) {
+                    arrowStart = e.target.closest('.image-container');
+                    alert('请点击第二张图片作为箭头终点');
+                } else if (arrowStart && e.target.closest('.image-container') && 
+                          e.target.closest('.image-container') !== arrowStart) {
+                    const endEl = e.target.closest('.image-container');
+                    addArrow(arrowStart, endEl);
+                    
+                    // 重置状态
+                    arrowStart = null;
+                    document.body.style.cursor = 'default';
+                    document.removeEventListener('click', handleClick);
+                }
+            };
+            
+            document.addEventListener('click', handleClick);
+        }
+        
+        // 添加箭头
+        function addArrow(startEl, endEl) {
+            // 创建箭头容器
+            const arrowContainer = document.createElement('div');
+            arrowContainer.className = 'arrow-container absolute pointer-events-none';
+            arrowContainer.dataset.type = 'arrow';
+            arrowContainer.dataset.start = startEl.dataset.id;
+            arrowContainer.dataset.end = endEl.dataset.id;
+            
+            // 创建SVG箭头
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('width', '100%');
+            svg.setAttribute('height', '100%');
+            svg.setAttribute('class', 'arrow-svg');
+            
+            // 创建线条
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('class', 'arrow-line');
+            
+            // 创建箭头标记
+            const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+            const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+            marker.setAttribute('id', `arrowhead-${Date.now()}`);
+            marker.setAttribute('viewBox', '0 0 10 10');
+            marker.setAttribute('refX', '9');
+            marker.setAttribute('refY', '5');
+            marker.setAttribute('markerWidth', '6');
+            marker.setAttribute('markerHeight', '6');
+            marker.setAttribute('orient', 'auto');
+            
+            const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            polygon.setAttribute('class', 'arrow-head');
+            polygon.setAttribute('points', '0 0, 10 5, 0 10');
+            
+            marker.appendChild(polygon);
+            defs.appendChild(marker);
+            svg.appendChild(defs);
+            svg.appendChild(line);
+            
+            // 设置箭头终点标记
+            line.setAttribute('marker-end', `url(#${marker.id})`);
+            
+            arrowContainer.appendChild(svg);
+            canvas.appendChild(arrowContainer);
+            
+            // 保存到数组
+            arrows.push(arrowContainer);
+            
+            // 更新箭头位置
+            updateArrowPosition(startEl, endEl, arrowContainer);
+            
+            // 应用箭头样式
+            updateArrowStyles(arrowContainer);
+        }
+        
+        // 更新箭头位置
+        function updateArrowPosition(startEl, endEl, arrow) {
+            const startRect = startEl.getBoundingClientRect();
+            const endRect = endEl.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+            
+            // 计算中心点
+            const startX = startRect.left - canvasRect.left + startEl.offsetWidth / 2;
+            const startY = startRect.top - canvasRect.top + startEl.offsetHeight / 2;
+            const endX = endRect.left - canvasRect.left + endEl.offsetWidth / 2;
+            const endY = endRect.top - canvasRect.top + endEl.offsetHeight / 2;
+            
+            // 计算箭头长度和角度
+            const dx = endX - startX;
+            const dy = endY - startY;
+            const length = Math.sqrt(dx * dx + dy * dy);
+            
+            // 设置箭头容器位置和大小
+            arrow.style.left = startX + 'px';
+            arrow.style.top = startY + 'px';
+            arrow.style.width = length + 'px';
+            arrow.style.height = '20px';
+            arrow.style.transformOrigin = '0 50%';
+            
+            // 计算角度
+            const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+            arrow.style.transform = `rotate(${angle}deg)`;
+            
+            // 更新线条
+            const line = arrow.querySelector('.arrow-line');
+            line.setAttribute('x1', '0');
+            line.setAttribute('y1', '10');
+            line.setAttribute('x2', length);
+            line.setAttribute('y2', '10');
+        }
+        
+        // 更新受影响的箭头
+        function updateAffectedArrows(element) {
+            arrows.forEach(arrow => {
+                if (arrow.dataset.start === element.dataset.id || 
+                    arrow.dataset.end === element.dataset.id) {
+                    const startEl = images.find(img => img.dataset.id === arrow.dataset.start);
+                    const endEl = images.find(img => img.dataset.id === arrow.dataset.end);
+                    
+                    if (startEl && endEl) {
+                        updateArrowPosition(startEl, endEl, arrow);
+                    }
+                }
+            });
+        }
+        
+        // 布局图片
+        function layoutImages() {
+            if (images.length === 0) return;
+            
+            // 解析布局
+            const [rows, cols] = currentLayout.split('x').map(Number);
+            const totalCells = rows * cols;
+            
+            // 获取画布尺寸
+            const canvasWidth = canvas.offsetWidth;
+            const canvasHeight = canvas.offsetHeight;
+            
+            // 计算图片尺寸和间距
+            const spacing = parseInt(spacingInput.value) || 10;
+            const availableWidth = canvasWidth - (cols - 1) * spacing;
+            const availableHeight = canvasHeight - (rows - 1) * spacing;
+            const imgWidth = availableWidth / cols;
+            const imgHeight = availableHeight / rows;
+            
+            // 布局图片
+            images.forEach((img, index) => {
+                // 如果图片数量超过布局格子数，循环布局
+                const posIndex = index % totalCells;
+                const row = Math.floor(posIndex / cols);
+                const col = posIndex % cols;
+                
+                // 计算位置
+                const x = col * (imgWidth + spacing);
+                const y = row * (imgHeight + spacing);
+                
+                // 设置位置和大小
+                img.style.left = x + 'px';
+                img.style.top = y + 'px';
+                img.style.width = imgWidth + 'px';
+                img.style.height = imgHeight + 'px';
+            });
+            
+            // 更新所有箭头
+            updateAllArrows();
+        }
+        
+        // 随机布局
+        function randomizeLayout() {
+            if (images.length === 0) return;
+            
+            const canvasWidth = canvas.offsetWidth;
+            const canvasHeight = canvas.offsetHeight;
+            
+            images.forEach(img => {
+                // 计算最大随机位置（确保图片完全在画布内）
+                const maxX = canvasWidth - img.offsetWidth;
+                const maxY = canvasHeight - img.offsetHeight;
+                
+                // 生成随机位置
+                const x = Math.floor(Math.random() * maxX);
+                const y = Math.floor(Math.random() * maxY);
+                
+                // 设置位置
+                img.style.left = x + 'px';
+                img.style.top = y + 'px';
+            });
+            
+            // 更新所有箭头
+            updateAllArrows();
+        }
+        
+        // 更新所有箭头
+        function updateAllArrows() {
+            arrows.forEach(arrow => {
+                const startEl = images.find(img => img.dataset.id === arrow.dataset.start);
+                const endEl = images.find(img => img.dataset.id === arrow.dataset.end);
+                
+                if (startEl && endEl) {
+                    updateArrowPosition(startEl, endEl, arrow);
+                }
+            });
+        }
+        
+        // 清空画布
+        function clearCanvas() {
+            // 移除所有图片
+            images.forEach(img => {
+                if (img.parentNode === canvas) {
+                    canvas.removeChild(img);
+                }
+            });
+            
+            // 移除所有箭头
+            arrows.forEach(arrow => {
+                if (arrow.parentNode === canvas) {
+                    canvas.removeChild(arrow);
+                }
+            });
+            
+            // 重置数组
+            images = [];
+            arrows = [];
+            selectedElement = null;
+            arrowStart = null;
+            
+            // 更新计数和缩略图
+            updateImageCount();
+            updateImageThumbnails();
+            
+            // 显示提示信息
+            if (canvasHint) canvasHint.style.display = 'flex';
+        }
+        
+        // 更新图片计数
+        function updateImageCount() {
+            imageCountEl.textContent = `${images.length}张图片`;
+        }
+        
+        // 更新图片缩略图
+        function updateImageThumbnails() {
+            // 清空现有缩略图
+            imageThumbnails.innerHTML = '';
+            
+            if (images.length === 0) {
+                imageThumbnails.innerHTML = `
+                    <div class="text-gray-400 text-sm text-center py-4 border border-dashed rounded">
+                        尚未添加图片
+                    </div>
+                `;
+                return;
+            }
+            
+            // 添加新缩略图
+            images.forEach((imgContainer, index) => {
+                const thumbnail = document.createElement('div');
+                thumbnail.className = 'flex items-center gap-2 p-1.5 bg-gray-50 rounded-md';
+                
+                const img = imgContainer.querySelector('img');
+                const imgName = img.title || `图片 ${index + 1}`;
+                
+                thumbnail.innerHTML = `
+                    <img src="${img.src}" alt="${imgName}" class="w-10 h-10 object-cover rounded">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs truncate">${imgName}</p>
+                    </div>
+                    <button class="delete-image text-gray-400 hover:text-danger text-sm" data-id="${imgContainer.dataset.id}">
+                        <i class="fa fa-times"></i>
+                    </button>
+                `;
+                
+                imageThumbnails.appendChild(thumbnail);
+            });
+            
+            // 添加删除事件监听
+            document.querySelectorAll('.delete-image').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.dataset.id;
+                    removeImageById(id);
+                });
+            });
+        }
+        
+        // 按ID删除图片
+        function removeImageById(id) {
+            // 找到图片容器
+            const imgIndex = images.findIndex(img => img.dataset.id === id);
+            if (imgIndex === -1) return;
+            
+            const imgContainer = images[imgIndex];
+            
+            // 从DOM中移除
+            if (imgContainer.parentNode === canvas) {
+                canvas.removeChild(imgContainer);
+            }
+            
+            // 从数组中移除
+            images.splice(imgIndex, 1);
+            
+            // 移除相关箭头
+            const arrowsToRemove = arrows.filter(arrow => 
+                arrow.dataset.start === id || arrow.dataset.end === id
+            );
+            
+            arrowsToRemove.forEach(arrow => {
+                const arrowIndex = arrows.indexOf(arrow);
+                if (arrowIndex !== -1) {
+                    arrows.splice(arrowIndex, 1);
+                    if (arrow.parentNode === canvas) {
+                        canvas.removeChild(arrow);
+                    }
+                }
+            });
+            
+            // 更新界面
+            updateImageCount();
+            updateImageThumbnails();
+            layoutImages();
+            
+            // 如果没有图片了，显示提示
+            if (images.length === 0 && canvasHint) {
+                canvasHint.style.display = 'flex';
+            }
+        }
+        
+        // 更新样式
+        function updateStyles() {
+            // 更新画布样式
+            canvas.style.backgroundColor = bgColorInput.value;
+            
+            // 更新图片样式
+            images.forEach(updateImageStyles);
+            
+            // 更新箭头样式
+            arrows.forEach(updateArrowStyles);
+            
+            // 更新布局
+            layoutImages();
+            
+            // 更新画布尺寸比例
+            updateCanvasDimensions();
+        }
+        
+        // 更新图片样式
+        function updateImageStyles(imgContainer) {
+            const borderWidth = parseInt(borderWidthInput.value) || 0;
+            const borderRadius = parseInt(borderRadiusInput.value) || 0;
+            
+            imgContainer.style.border = `${borderWidth}px solid ${borderColorInput.value}`;
+            imgContainer.style.borderRadius = `${borderRadius}px`;
+        }
+        
+        // 更新箭头样式
+        function updateArrowStyles(arrow) {
+            const line = arrow.querySelector('.arrow-line');
+            const head = arrow.querySelector('.arrow-head');
+            const width = parseInt(arrowWidthInput.value) || 2;
+            const length = parseInt(arrowLengthInput.value) || 15;
+            
+            // 更新线条
+            line.setAttribute('stroke', arrowColorInput.value);
+            line.setAttribute('stroke-width', width);
+            
+            // 更新箭头头部
+            head.setAttribute('fill', arrowColorInput.value);
+            head.setAttribute('points', `0 0, ${length} ${length/2}, 0 ${length}`);
+            
+            // 更新箭头标记大小
+            const marker = arrow.querySelector('marker');
+            marker.setAttribute('markerWidth', length);
+            marker.setAttribute('markerHeight', length);
+            marker.setAttribute('refX', length - 1);
+            marker.setAttribute('refY', length / 2);
+        }
+        
+        // 更新画布尺寸比例
+        function updateCanvasDimensions() {
+            const container = canvas.parentElement;
+            const containerWidth = container.offsetWidth;
+            const containerHeight = container.offsetHeight;
+            
+            // 根据选择的比例调整画布尺寸
+            const [wRatio, hRatio] = aspectRatioSelect.value.split(':').map(Number);
+            
+            // 计算合适的尺寸
+            let newWidth, newHeight;
+            
+            // 基于容器宽度计算
+            const calcHeight = containerWidth * hRatio / wRatio;
+            
+            if (calcHeight <= containerHeight) {
+                newWidth = containerWidth;
+                newHeight = calcHeight;
+            } else {
+                // 基于容器高度计算
+                newHeight = containerHeight;
+                newWidth = containerHeight * wRatio / hRatio;
+            }
+            
+            // 设置画布尺寸
+            canvas.style.width = `${newWidth}px`;
+            canvas.style.height = `${newHeight}px`;
+            
+            // 重新布局图片
+            layoutImages();
+        }
+        
+        // 下载图片
+        function downloadImage() {
+            if (images.length === 0) {
+                alert('请先添加图片');
+                return;
+            }
+            
+            // 设置导出画布尺寸
+            const canvasRect = canvas.getBoundingClientRect();
+            exportCanvas.width = canvasRect.width;
+            exportCanvas.height = canvasRect.height;
+            
+            const ctx = exportCanvas.getContext('2d');
+            
+            // 绘制背景
+            ctx.fillStyle = bgColorInput.value;
+            ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+            
+            // 绘制图片
+            images.forEach(imgContainer => {
+                const img = imgContainer.querySelector('img');
+                const x = parseFloat(imgContainer.style.left);
+                const y = parseFloat(imgContainer.style.top);
+                const width = parseFloat(imgContainer.style.width);
+                const height = parseFloat(imgContainer.style.height);
+                const borderWidth = parseInt(borderWidthInput.value) || 0;
+                const borderRadius = parseInt(borderRadiusInput.value) || 0;
+                
+                // 绘制边框背景
+                if (borderWidth > 0) {
+                    ctx.fillStyle = borderColorInput.value;
+                    roundRect(ctx, x, y, width, height, borderRadius);
+                    ctx.fill();
+                }
+                
+                // 绘制图片（考虑边框）
+                const innerX = x + borderWidth;
+                const innerY = y + borderWidth;
+                const innerWidth = width - borderWidth * 2;
+                const innerHeight = height - borderWidth * 2;
+                const innerRadius = Math.max(0, borderRadius - borderWidth);
+                
+                // 创建临时画布处理圆角图片
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = innerWidth;
+                tempCanvas.height = innerHeight;
+                const tempCtx = tempCanvas.getContext('2d');
+                
+                // 绘制圆角图片
+                roundRect(tempCtx, 0, 0, innerWidth, innerHeight, innerRadius);
+                tempCtx.clip();
+                tempCtx.drawImage(img, 0, 0, innerWidth, innerHeight);
+                
+                // 将临时画布绘制到导出画布
+                ctx.drawImage(tempCanvas, innerX, innerY);
+            });
+            
+            // 绘制箭头
+            arrows.forEach(arrow => {
+                const startEl = images.find(img => img.dataset.id === arrow.dataset.start);
+                const endEl = images.find(img => img.dataset.id === arrow.dataset.end);
+                
+                if (!startEl || !endEl) return;
+                
+                // 获取箭头样式
+                const color = arrowColorInput.value;
+                const width = parseInt(arrowWidthInput.value) || 2;
+                const length = parseInt(arrowLengthInput.value) || 15;
+                
+                // 计算箭头位置
+                const startRect = startEl.getBoundingClientRect();
+                const endRect = endEl.getBoundingClientRect();
+                const canvasRect = canvas.getBoundingClientRect();
+                
+                const startX = startRect.left - canvasRect.left + startEl.offsetWidth / 2;
+                const startY = startRect.top - canvasRect.top + startEl.offsetHeight / 2;
+                const endX = endRect.left - canvasRect.left + endEl.offsetWidth / 2;
+                const endY = endRect.top - canvasRect.top + endEl.offsetHeight / 2;
+                
+                // 绘制线条
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(endX, endY);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = width;
+                ctx.stroke();
+                
+                // 绘制箭头头部
+                const angle = Math.atan2(endY - startY, endX - startX);
+                ctx.save();
+                ctx.translate(endX, endY);
+                ctx.rotate(angle);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(-length, -length / 2);
+                ctx.lineTo(-length, length / 2);
+                ctx.closePath();
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.restore();
+            });
+            
+            // 创建下载链接
+            const link = document.createElement('a');
+            link.download = '图片拼接结果.png';
+            link.href = exportCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // 绘制圆角矩形的辅助函数
+        function roundRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.arcTo(x + width, y, x + width, y + radius, radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.arcTo(x + width, y + height, x + width - radius, y + height, radius);
+            ctx.lineTo(x + radius, y + height);
+            ctx.arcTo(x, y + height, x, y + height - radius, radius);
+            ctx.lineTo(x, y + radius);
+            ctx.arcTo(x, y, x + radius, y, radius);
+            ctx.closePath();
+        }
+        
+        // 初始化
+        function init() {
+            initEventListeners();
+            updateCanvasDimensions();
+        }
+        
+        // 页面加载完成后初始化
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
